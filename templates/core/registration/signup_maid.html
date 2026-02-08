@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow border-warning">
+            <div class="card-body">
+                <h3>Maid Registration (Step 1 of 2)</h3>
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-warning w-100">Next: Verification Details</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card shadow">
+                {% if maid.selfie_with_id %}
+                    <img src="{{ maid.selfie_with_id.url }}" class="card-img-top" alt="Maid Photo" style="height: 300px; object-fit: cover;">
+                {% else %}
+                    <div class="bg-secondary text-white text-center py-5" style="height: 300px;">No Photo</div>
+                {% endif %}
+
+                <div class="card-body">
+                    <h3 class="card-title">{{ maid.user.username }}</h3>
+                    
+                    <div class="mb-3">
+                        <span class="badge bg-warning text-dark fs-5">⭐ {{ rating }} / 5.0</span>
+                        <span class="badge bg-success ms-2">Verified</span>
+                    </div>
+
+                    <p class="text-muted">
+                        📍 Works in: {{ maid.preferred_districts }}
+                    </p>
+
+                    <hr>
+                    <h5>Skills</h5>
+                    <ul class="list-unstyled">
+                        {% if maid.skills_cleaning %}<li>✅ Cleaning</li>{% endif %}
+                        {% if maid.skills_cooking %}<li>✅ Cooking</li>{% endif %}
+                        {% if maid.skills_laundry %}<li>✅ Laundry</li>{% endif %}
+                        {% if maid.skills_childcare %}<li>✅ Childcare</li>{% endif %}
+                    </ul>
+
+                    <hr>
+                    <a href="{% url 'book_maid' maid.pk %}" class="btn btn-success w-100 btn-lg shadow-sm">
+                        Hire {{ maid.user.username }} Now
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h4>Client Reviews ({{ reviews.count }})</h4>
+                </div>
+                <div class="card-body">
+                    {% if reviews %}
+                        {% for job in reviews %}
+                            <div class="border-bottom pb-3 mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <strong>{{ job.client.username }}</strong>
+                                    <small class="text-muted">{{ job.completed_at|date:"M d, Y" }}</small>
+                                </div>
+                                <div class="text-warning mb-1">
+                                    {% if job.rating == 5 %}⭐⭐⭐⭐⭐
+                                    {% elif job.rating == 4 %}⭐⭐⭐⭐
+                                    {% elif job.rating == 3 %}⭐⭐⭐
+                                    {% else %}⭐{% endif %}
+                                </div>
+                                <p class="mb-0 text-dark">"{{ job.review_text }}"</p>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-5 text-muted">
+                            <p>No written reviews yet.</p>
+                            <p>Be the first to hire {{ maid.user.username }}!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

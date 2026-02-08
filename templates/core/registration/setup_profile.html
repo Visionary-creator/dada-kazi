@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-warning">
+                <h4 class="mb-0">Step 2: Verification & Skills</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    Please upload your National ID and a Selfie holding the ID.
+                    These will be verified manually before you can accept jobs.
+                </div>
+                
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <h5>Verification Documents</h5>
+                    <p>{{ form.national_id_number.label_tag }} {{ form.national_id_number }}</p>
+                    <p>Upload ID Photo: {{ form.national_id_photo }}</p>
+                    <p>Upload Selfie: {{ form.selfie_with_id }}</p>
+                    
+                    <hr>
+                    
+                    <h5>Work Preferences</h5>
+                    <p>
+                        <label>Where do you work?</label><br>
+                        {{ form.preferred_districts }}
+                    </p>
+                    
+                    <label>Skills:</label>
+                    <div class="d-flex gap-3">
+                        <div>{{ form.skills_cleaning }} Cleaning</div>
+                        <div>{{ form.skills_cooking }} Cooking</div>
+                        <div>{{ form.skills_laundry }} Laundry</div>
+                        <div>{{ form.skills_childcare }} Childcare</div>
+                    </div>
+
+                    <hr>
+                    <div class="form-check form-switch mb-3">
+                        {{ form.is_available_now }} 
+                        <label class="form-check-label">I am Available NOW</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">Complete Registration</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

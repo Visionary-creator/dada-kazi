@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<meta http-equiv="refresh" content="30"
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📞 Dispatcher Control Room</h2>
+        <span class="badge bg-danger fs-6">Live Mode</span>
+    </div>
+
+    <div class="row">
+        <div class="col-md-7">
+            <div class="card shadow border-warning">
+                <div class="card-header bg-warning text-dark fw-bold">
+                    ⚠️ Pending Confirmation ({{ pending_jobs.count }})
+                </div>
+                <div class="card-body bg-light">
+                    {% if pending_jobs %}
+                        {% for job in pending_jobs %}
+                        <div class="card mb-3 border-dark">
+                            <div class="card-body">
+                                <h5 class="card-title">Job #{{ job.id }} - {{ job.location_address }}</h5>
+                                <p class="text-danger fw-bold">📅 Time: {{ job.scheduled_for }}</p>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <div class="p-2 border bg-white rounded">
+                                            <strong>Client:</strong> {{ job.client.username }}<br>
+                                            <a href="tel:{{ job.client.phone_number }}" class="btn btn-sm btn-outline-primary mt-1">
+                                                📞 Call Client: {{ job.client.phone_number }}
+                                            </a>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-2 border bg-white rounded">
+                                            <strong>Maid:</strong> {{ job.maid.user.username }}<br>
+                                            <a href="tel:{{ job.maid.user.phone_number }}" class="btn btn-sm btn-outline-success mt-1">
+                                                📞 Call Maid: {{ job.maid.user.phone_number }}
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="alert alert-info py-2 small">
+                                    <strong>Dispatcher Script:</strong> "Hello Mama {{ job.maid.user.username }}, kuna kazi {{ job.location_address }}. Bei ni {{ job.price }} TZS. Unaenda?"
+                                </div>
+
+                                <form method="post" class="d-flex gap-2">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="job_id" value="{{ job.id }}">
+                                    
+                                    <button type="submit" name="action" value="cancel" class="btn btn-outline-danger flex-grow-1">
+                                        ❌ Maid refused / No answer
+                                    </button>
+                                    <button type="submit" name="action" value="confirm" class="btn btn-success flex-grow-1">
+                                        ✅ CONFIRM (She is going)
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <h4 class="text-muted">No pending jobs. Good work! 👍</h4>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    ✅ Active Schedule
+                </div>
+                <div class="card-body">
+                    {% for job in active_jobs %}
+                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                            <div>
+                                <strong>{{ job.maid.user.username }}</strong> is at<br>
+                                <span class="text-muted">{{ job.client.username }}'s house</span>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-light text-dark border">{{ job.scheduled_for|date:"D, H:i" }}</span>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">No active jobs right now.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div> 
+    <div class="card mt-4 shadow-sm">
+        <div class="card-header bg-secondary text-white">
+            <strong>📋 Recent Job History & Ratings</strong>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Client</th>
+                            <th>Maid</th>
+                            <th>Rating</th>
+                            <th>Review</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for job in completed_jobs %}
+                        <tr>
+                            <td>{{ job.completed_at|date:"M d, H:i" }}</td>
+                            <td>{{ job.client.username }}</td>
+                            <td>{{ job.maid.user.username }}</td>
+                            <td>
+                                <span class="text-warning">
+                                    {% if job.rating == 5 %}⭐⭐⭐⭐⭐
+                                    {% elif job.rating == 4 %}⭐⭐⭐⭐
+                                    {% elif job.rating == 3 %}⭐⭐⭐
+                                    {% elif job.rating == 2 %}⭐⭐
+                                    {% else %}⭐{% endif %}
+                                </span>
+                                <span class="text-muted small">({{ job.rating }}/5)</span>
+                            </td>
+                            <td>
+                                {% if job.review_text %}
+                                    "{{ job.review_text }}"
+                                {% else %}
+                                    <em class="text-muted">No comment</em>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">No completed jobs yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
